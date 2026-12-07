@@ -205,14 +205,37 @@ PRODUCTS = [
 
 # How each product starts (each product's Get started block on apexaiofficial.com): the only sentence here about what a customer can do
 # now, under the block's eyebrow. No price, ever: the Stores bot shows it in Telegram before the merchant pays.
-GET_STARTED_SHOP = ("Open @ApexAiStores_bot in Telegram to create your store. The price is shown in Telegram before you "
-                    "pay.")
+#
+# Shop Bot's free first week (approved for the profile by the owner) is the one time-bound offer on the profile, which is
+# static: while the Stores bot offers the free trial, SHOP_TRIAL_DAYS is its day count, and the Shop plate and Get
+# started row say so. When the trial closes, set SHOP_TRIAL_DAYS to None, rebuild, and take the trial out of the
+# README's Shop and start alt texts.
+SHOP_TRIAL_DAYS: int | None = 7
+GET_STARTED_SHOP_OPEN = ("Open @ApexAiStores_bot in Telegram to create your store. The price is shown in Telegram before "
+                         "you pay.")
+# The site's trial sentence (content/availability.ts, getStartedText.shopTrial), with the trial's two limits from the
+# Stores bot: once per Telegram account, and a limited number of free trials at a time ("Free trials are all taken").
+GET_STARTED_SHOP = (f"Try it free for {SHOP_TRIAL_DAYS} days in @ApexAiStores_bot: once per Telegram account, with limited "
+                    "free spots at a time. After that, the price is shown in Telegram before you pay."
+                    if SHOP_TRIAL_DAYS else GET_STARTED_SHOP_OPEN)
 GET_STARTED_SOON = "Follow updates on Telegram."
 GET_STARTED = {"shop": GET_STARTED_SHOP, "communications": GET_STARTED_SOON, "scrawl": GET_STARTED_SOON,
                "devops": GET_STARTED_SOON}
 assert set(GET_STARTED) == {p["slug"] for p in PRODUCTS}, "every product has its Get started sentence"
 # The eyebrow, as the site's block has it: "Opening soon" when the only way is the updates channel, else "Get started".
 GET_STARTED_EYEBROW = {slug: "Opening soon" if text == GET_STARTED_SOON else "Get started" for slug, text in GET_STARTED.items()}
+
+# Rows under a product plate's capabilities: Shop Bot's free first week while it lasts, and its affiliate program
+# (apexaiofficial.com/shop/affiliates: Telegram's own Affiliate Program on @ApexAiStores_bot, 30% for 6 months). The
+# README links the program under the Shop plate; the plate itself links to /shop.
+SHOP_AFFILIATE = ("Have an audience? Earn 30% for 6 months: your share of the Stars each seller you refer spends in "
+                  "@ApexAiStores_bot, through Telegram's own Affiliate Program.")
+PRODUCT_NOTES = {
+    "shop": ([("Free first week", f"Your first {SHOP_TRIAL_DAYS} days are free, once per Telegram account, with limited "
+               "free spots at a time.")] if SHOP_TRIAL_DAYS else [])
+            + [("Affiliates", SHOP_AFFILIATE)],
+}
+assert set(PRODUCT_NOTES) <= {p["slug"] for p in PRODUCTS}, "notes belong to a product"
 
 HERO_HEAD = "Commerce, communications, web data, and operations."
 HERO_LEDE = ("Shop Bot gives you your own Telegram store bot for digital products. Communications gives your team one "
@@ -592,7 +615,8 @@ def finish(doc: Doc, **kw):
 
 def product_desc(product: dict) -> str:
     return (f"{product['plain']} {product['who']} Workflow, {product['workflow'].lower()}: "
-            + ", then ".join(product["steps"]) + ".")
+            + ", then ".join(product["steps"]) + "."
+            + "".join(f" {text}" for _, text in PRODUCT_NOTES.get(product["slug"], [])))
 
 
 def product_flows(product: dict, widths: tuple[float, float]) -> tuple[list[str], list[str]]:
@@ -821,6 +845,26 @@ def product_plate(product: dict):
         doc.text(cap, x + 30, y, 12.5, fill=TEXT_2)
         assert measure(cap, 12.5) < grid * 2 - 40, cap
     doc.h = top + 26 * ((len(caps) - 1) // 3) + 34
+
+    # Notes (PRODUCT_NOTES): a ruled table, its label in a column of its own, as the start plate sets its rows.
+    notes = PRODUCT_NOTES.get(product["slug"], [])
+    if notes:
+        ty = doc.h + 2
+        first = 200
+        sx = 24 + first + 20
+        rows = [(label, wrap(text, W - 24 - 20 - sx, 14.5)) for label, text in notes]
+        heights = [30 + 22 * len(lines) for _, lines in rows]
+        inset(doc, 24, ty, W - 48, sum(heights), fill=GROUND)
+        vline(doc, 24 + first, ty + 1, ty + sum(heights) - 1)
+        row_top = ty
+        for k, ((label, lines), h) in enumerate(zip(rows, heights)):
+            if k:
+                hline(doc, 25, W - 25, row_top - 1)
+            assert legend_width(label, 9.5) < first - 40, label
+            legend(doc, label, EDGE, row_top + h / 2 + 3.5, size=9.5)
+            doc.lines(lines, sx, row_top + h / 2 - (len(lines) - 1) * 11 + 5, 14.5, 22, fill=TEXT_2)
+            row_top += h
+        doc.h = ty + sum(heights) + 24
     finish(doc)
     doc.save(f"{product['slug']}.svg")
 
@@ -1129,6 +1173,23 @@ def product_narrow(product: dict):
         doc.add(f'<path d="M{NEDGE + .5} {yy - 10}v13" stroke="{SEAM_LIT}"/>')
         doc.text(cap, NEDGE + 10, yy, 12.5, fill=TEXT_2)
     doc.h = y + 23 * (len(caps) - 1) + 30
+
+    # Notes (PRODUCT_NOTES): one ruled row each, its label above its text.
+    notes = PRODUCT_NOTES.get(product["slug"], [])
+    if notes:
+        ty = doc.h + 4
+        pw = NW - 2 * NIN
+        rows = [(label, wrap(text, NW - 2 * NEDGE, 13.5)) for label, text in notes]
+        heights = [62 + 20.5 * (len(lines) - 1) for _, lines in rows]
+        inset(doc, NIN, ty, pw, sum(heights))
+        row_top = ty
+        for k, ((label, lines), h) in enumerate(zip(rows, heights)):
+            if k:
+                hline(doc, NIN + 1, NIN + pw - 1, row_top - 1)
+            legend(doc, label, NEDGE, row_top + 24, size=9)
+            doc.lines(lines, NEDGE, row_top + 46, 13.5, 20.5, fill=TEXT_2)
+            row_top += h
+        doc.h = ty + sum(heights) + 20
     finish(doc)
     doc.save(f"{product['slug']}-narrow.svg")
 
