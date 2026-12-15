@@ -206,14 +206,14 @@ PRODUCTS = [
 # How each product starts (each product's Get started block on apexaiofficial.com): the only sentence here about what a customer can do
 # now, under the block's eyebrow. No price, ever: the Stores bot shows it in Telegram before the merchant pays.
 #
-# Shop Bot's free first week (approved for the profile by the owner) is the one time-bound offer on the profile, which is
+# Shop Bot's free first week is the one time-bound offer on the profile, which is
 # static: while the Stores bot offers the free trial, SHOP_TRIAL_DAYS is its day count, and the Shop plate and Get
 # started row say so. When the trial closes, set SHOP_TRIAL_DAYS to None, rebuild, and take the trial out of the
 # README's Shop and start alt texts.
 SHOP_TRIAL_DAYS: int | None = 7
 GET_STARTED_SHOP_OPEN = ("Open @ApexAiStores_bot in Telegram to create your store. The price is shown in Telegram before "
                          "you pay.")
-# The site's trial sentence (content/availability.ts, getStartedText.shopTrial), with the trial's two limits from the
+# The site's trial sentence, with the trial's two limits from the
 # Stores bot: once per Telegram account, and a limited number of free trials at a time ("Free trials are all taken").
 GET_STARTED_SHOP = (f"Try it free for {SHOP_TRIAL_DAYS} days in @ApexAiStores_bot: once per Telegram account, with limited "
                     "free spots at a time. After that, the price is shown in Telegram before you pay."
@@ -253,14 +253,14 @@ HERO_DESC = ("ApexAi makes Shop Bot, Communications, Scrawl, and DevOps, and run
 # Section heads: legend, statement, lede, and a quieter note. None leaves a part out.
 HEADS = {
     "start": ("How to start", "Get started in Telegram.", None, None),
-    # apexaiofficial.com/apexsdk's opening: the code libraries only (AGENTS.md product model 8).
+    # apexaiofficial.com/apexsdk's opening: the code libraries only.
     "apexsdk": ("Code libraries", "Public code libraries for ApexAi products.",
                 "ApexSDK is the catalog of ApexAi's public SDKs: libraries, and for Scrawl a command-line tool, that put "
                 "a product's contract into your code. Each belongs to one product, talks only to that product, and is "
                 "open source on GitHub.",
                 "ApexAi operates each product: Scrawl, DevOps, and every Shop Bot store. The products themselves are "
                 "proprietary and are never in a library or a plugin."),
-    # apexaiofficial.com/plugins' opening: the agent plugins' home (AGENTS.md product model 5).
+    # apexaiofficial.com/plugins' opening: the agent plugins' home.
     "plugins": ("Agent plugins", "Let your AI assistant work with an ApexAi product.",
                 "A plugin lets an AI assistant such as Claude Code or OpenAI Codex work with one ApexAi product for you: "
                 "ask how your Shop Bot store is doing, collect web data with Scrawl, or ask what DevOps did and why. "
@@ -292,7 +292,7 @@ REPOS = [
      "Inspect, export, and replay browser cookies you control, with redacted values and correctly scoped replay."),
 ]
 
-# The developer kits (content/apexsdk.ts on apexaiofficial.com), in the README's product order: the code libraries
+# The developer kits (as apexaiofficial.com lists them), in the README's product order: the code libraries
 # (kind "SDK", listed on /apexsdk) and the agent plugins (listed on /plugins), each in its own section. Each card shows
 # the kit's thesis (title) and its distribution, both verbatim, under the Apache License 2.0 in every LICENSE file.
 # DevOps kits are described by function only: never the engine's package, modules, tools, settings, commands, or versions.
