@@ -106,7 +106,7 @@ PRODUCTS = [
         "code": "COMMS",
         "category": "Customer support and business messaging",
         "plain": "Communications gives your team one shared inbox for customers who reach you on Telegram, by text, on "
-                 "WhatsApp, by phone or by email. Replies go out from your own business accounts, with consent and "
+                 "WhatsApp, by phone or by email. Replies go out from your own business accounts, with "
                  "opt-outs handled for every message, and your own AI can help if you want it.",
         "who": "For small and mid-size businesses that talk to their customers by message.",
         "job": "Answer and reach customers on the right channel, with permission, and know afterward exactly what was "
@@ -116,7 +116,7 @@ PRODUCTS = [
             "Customer writes in",
             "Conversation opened or reopened",
             "Teammate, automation, or your AI answers",
-            "Consent and Trust and Safety gate",
+            "Opt-out and Trust and Safety gate",
             "Sent from the number they wrote to",
             "Reply recorded, with who wrote it",
         ],
